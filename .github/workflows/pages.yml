@@ -3,14 +3,24 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: pages
-  cancel-in-progress: false
+permissions: {}
 jobs:
-  publish:
+  queue:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start a fresh Pages run for the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
@@ -24,6 +34,9 @@ jobs:
           persist-credentials: false
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: desktop-pages-${{ github.run_attempt }}
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: desktop-pages-${{ github.run_attempt }}
