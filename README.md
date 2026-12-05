@@ -4,6 +4,8 @@
 
 原作 [Small Magic · Blendi / Patch](https://patch.gg/play/blendi/small-magic) · 桌面手势版二创 **Prome** · [English guide](docs/README.en.md)
 
+本仓库提供电脑版游戏发布文件和游玩指南，开发源码单独维护。
+
 ## 直接游玩
 
 | 入口 | 适合谁 |
